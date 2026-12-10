@@ -35,6 +35,12 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 ])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
+    public const FULL_ACCESS_TYPES = ['admin', 'dilg'];
+
+    public function hasFullAccess(): bool
+    {
+        return $this->user_type->hasFullAccess();
+    }
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 

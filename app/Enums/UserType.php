@@ -16,4 +16,9 @@ enum UserType: string
             self::Municipal => $level === AssessmentLevel::Municipal,
         };
     }
+
+    public function hasFullAccess(): bool
+    {
+        return in_array($this, [self::Admin, self::Dilg], true);
+    }
 }
