@@ -10,6 +10,7 @@ class AssessmentIndicator extends Model
     protected $fillable = [
         'indicator_name',
         'indicator_description',
+        'sort_order'
     ];
 
     public function results(): HasMany

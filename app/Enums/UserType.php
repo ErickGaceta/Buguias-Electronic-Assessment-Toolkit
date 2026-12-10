@@ -19,6 +19,6 @@ enum UserType: string
 
     public function hasFullAccess(): bool
     {
-        return in_array($this, [self::Admin, self::Dilg], true);
+        return $this === self::Admin;
     }
 }

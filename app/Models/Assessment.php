@@ -12,6 +12,7 @@ class Assessment extends Model
         'barangay_id',
         'assessment_period_id',
         'assessment_name',
+        'module',
         'status',
     ];
 

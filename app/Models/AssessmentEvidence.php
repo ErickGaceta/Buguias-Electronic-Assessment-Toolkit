@@ -18,6 +18,8 @@ class AssessmentEvidence extends Model
         'uploaded_by',
         'review_status',
         'remarks',
+        'reviewed_by',
+        'reviewed_at'
     ];
 
     public function assessment(): BelongsTo
@@ -36,5 +38,19 @@ class AssessmentEvidence extends Model
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
+    }
+    
+    protected function casts(): array
+    {
+        return [
+            'review_status' => ReviewStatus::class,
+            'file_size' => 'integer',
+            'reviewed_at' => 'datetime',
+        ];
+    }
+
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 }

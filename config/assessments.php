@@ -1,3 +1,5 @@
+<?php
+
 return [
     'barco' => [
         'name' => 'BaRCO',
