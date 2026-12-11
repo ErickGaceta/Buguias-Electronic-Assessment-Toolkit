@@ -13,11 +13,17 @@ class AssessmentResult extends Model
         'assessment_indicator_id',
         'status',
         'remarks',
+        'score'
     ];
 
     public function assessment(): BelongsTo
     {
         return $this->belongsTo(Assessment::class);
+    }
+
+    protected function casts(): array
+    {
+        return ['score' => 'decimal:2'];
     }
 
     public function indicator(): BelongsTo

@@ -16,7 +16,7 @@ class EnsureUserType
         $user = $request->user();
 
         abort_unless(
-            $user && ($user->hasFullAccess() || in_array($user->user_type, $types, true)),
+            $user && ($user->hasFullAccess() || in_array($user->user_type->value, $types, true)),
             403,
         );
 

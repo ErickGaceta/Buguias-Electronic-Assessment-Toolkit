@@ -16,14 +16,25 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
+import { usePage } from '@inertiajs/vue3';
+import { ClipboardList } from '@lucide/vue';
+import { computed } from 'vue';
+import { ClipboardCheck } from '@lucide/vue';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
+const userType = computed(() => page.props.auth.user.user_type as string);
+const page = usePage();
+
+const mainNavItems = computed<NavItem[]>(() => [
+    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+    ...page.props.modules.map((m) => ({
+        title: m.name,
+        href: `/${m.key}`,
+        icon: ClipboardList,
+    })),
+    ...(['municipal', 'admin'].includes(userType.value)
+        ? [{ title: 'BaRCO Validation', href: '/barco/validation', icon: ClipboardCheck }]
+        : []),
+]);
 
 const footerNavItems: NavItem[] = [
     {

@@ -8,9 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class AssessmentIndicator extends Model
 {
     protected $fillable = [
-        'indicator_name',
-        'indicator_description',
-        'sort_order'
+        'module', 'indicator_name', 'indicator_description',
+        'sort_order', 'max_points', 'scoring_method',
     ];
 
     public function results(): HasMany

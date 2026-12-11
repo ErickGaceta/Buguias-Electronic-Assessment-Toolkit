@@ -11,6 +11,7 @@ class AssessmentPeriod extends Model
         'period_name',
         'start_date',
         'end_date',
+        'validation_date'
     ];
 
     protected function casts(): array
@@ -18,6 +19,7 @@ class AssessmentPeriod extends Model
         return [
             'start_date' => 'date',
             'end_date' => 'date',
+            'validation_date' => 'date',
         ];
     }
 
@@ -26,6 +28,19 @@ class AssessmentPeriod extends Model
         return $this->hasMany(
             Assessment::class,
             'assessment_period_id'
+        );
+    }
+
+    public static function current(): self
+    {
+        $now = now();
+
+        return self::firstOrCreate(
+            ['period_name' => 'Q'.$now->quarter.' '.$now->year],
+            [
+                'start_date' => $now->startOfQuarter()->toDateString(),
+                'end_date' => $now->endOfQuarter()->toDateString(),
+            ],
         );
     }
 }

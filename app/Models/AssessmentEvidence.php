@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ReviewStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -39,7 +40,7 @@ class AssessmentEvidence extends Model
     {
         return $this->belongsTo(User::class, 'uploaded_by');
     }
-    
+
     protected function casts(): array
     {
         return [
