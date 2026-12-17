@@ -32,6 +32,8 @@ Route::middleware(['auth', 'verified', 'user_type:municipal'])
         Route::get('/', [ValidationController::class, 'index'])->name('index');
         Route::get('{barangay}', [ValidationController::class, 'show'])->name('show');
         Route::post('{barangay}', [ValidationController::class, 'store'])->name('store');
+        Route::post('{barangay}/scores', [ValidationController::class, 'scores'])->name('scores');
+        Route::post('{barangay}/participation', [ValidationController::class, 'participation'])->name('participation');
     });
 
 require __DIR__.'/settings.php';

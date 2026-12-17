@@ -41,7 +41,7 @@ class BarcoController extends Controller
 
         return Inertia::render('barco/Index', [
             'period' => ['name' => $period->period_name],
-            'results' => $results,
+            'summary' => $service->summary($assessment),
         ]);
     }
 }

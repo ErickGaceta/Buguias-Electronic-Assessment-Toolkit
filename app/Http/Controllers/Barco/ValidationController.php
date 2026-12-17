@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Barco;
 
 use App\Enums\ObstructionType;
 use App\Http\Controllers\Controller;
-use App\Models\AssessmentIndicator;
 use App\Models\AssessmentPeriod;
 use App\Models\Barangay;
 use App\Models\BarcoInspection;
@@ -46,8 +45,7 @@ class ValidationController extends Controller
         return Inertia::render('barco/validation/Show', [
             'barangay' => ['id' => $barangay->id, 'name' => $barangay->barangay_name],
             'period' => $period->period_name,
-            'max_points' => AssessmentIndicator::where('module', 'barco')
-                ->where('scoring_method', 'deduction')->value('max_points'),
+            'summary' => $service->summary($assessment),
             'types' => collect(ObstructionType::cases())
                 ->map(fn ($t) => ['value' => $t->value, 'label' => $t->label()]),
             'remarks' => $inspection?->remarks,
@@ -56,6 +54,41 @@ class ValidationController extends Controller
                 'location' => $f->location,
             ])->values() ?? [],
         ]);
+    }
+
+    public function scores(Request $request, Barangay $barangay, BarcoAssessmentService $service): RedirectResponse
+    {
+        $data = $request->validate([
+            'scores' => ['required', 'array'],
+            'scores.*.result_id' => ['required', 'integer'],
+            'scores.*.score' => ['nullable', 'numeric', 'min:0'],
+            'scores.*.remarks' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $assessment = $service->forBarangay($barangay, AssessmentPeriod::current());
+        $service->recordManualScores($assessment, $data['scores']);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Scores saved.']);
+
+        return back();
+    }
+
+    public function participation(Request $request, Barangay $barangay, BarcoAssessmentService $service): RedirectResponse
+    {
+        $data = $request->validate([
+            'months' => ['required', 'array', 'size:3'],
+            'months.*.year' => ['required', 'integer'],
+            'months.*.month' => ['required', 'integer', 'between:1,12'],
+            'months.*.total_officials' => ['required', 'integer', 'min:0'],
+            'months.*.participants' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $assessment = $service->forBarangay($barangay, AssessmentPeriod::current());
+        $service->recordParticipation($assessment, $data['months']);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Participation saved.']);
+
+        return back();
     }
 
     public function store(

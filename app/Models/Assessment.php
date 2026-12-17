@@ -29,6 +29,11 @@ class Assessment extends Model
         );
     }
 
+    public function participations(): HasMany
+    {
+        return $this->hasMany(BarcoParticipation::class);
+    }
+
     public function results(): HasMany
     {
         return $this->hasMany(AssessmentResult::class);

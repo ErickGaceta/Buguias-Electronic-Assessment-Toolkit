@@ -1,23 +1,33 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { Badge } from '@/components/ui/badge';
 import { index } from '@/routes/barco';
-import { Link } from '@inertiajs/vue3'
-import { index as submissions } from '@/routes/barco/submissions'
+import { index as submissions } from '@/routes/barco/submissions';
 
 defineProps<{
     period: { name: string } | null;
-    results: {
-        id: number;
-        indicator: string;
-        description: string | null;
-        status: string;
-        remarks: string | null;
-        evidence_count: number;
-        accepted_count: number;
-        score: string | null;
-        max_points: number;
-    }[];
+    summary: {
+        total: number;
+        max: number;
+        participation: { label: string; total_officials: number; participants: number }[];
+        components: {
+            key: string;
+            numeral: string;
+            title: string;
+            score: number;
+            max_points: number;
+            indicators: {
+                id: number;
+                name: string;
+                description: string | null;
+                status: string;
+                remarks: string | null;
+                score: number | null;
+                max_points: number;
+                evidence: { id: number; name: string; review_status: string }[];
+            }[];
+        }[];
+    };
 }>();
 
 defineOptions({
@@ -28,43 +38,75 @@ defineOptions({
 <template>
     <Head title="BaRCO" />
 
-    <Link :href="submissions()" class="text-sm underline">Monthly submissions →</Link>
-
-    <div class="space-y-6 p-4">
-        <div>
-            <h1 class="text-xl font-semibold">
-                Barangay Road Clearing Operations
-            </h1>
-            <p class="text-sm text-muted-foreground">
-                {{ period ? period.name : 'No active assessment period.' }}
-            </p>
+    <div class="max-w-3xl space-y-6 p-4">
+        <div class="flex items-start justify-between">
+            <div>
+                <h1 class="text-xl font-semibold">Barangay Road Clearing Operations</h1>
+                <p class="text-sm text-muted-foreground">
+                    {{ period ? period.name : 'No active assessment period.' }}
+                </p>
+            </div>
+            <Link :href="submissions()" class="text-sm underline">Monthly submissions →</Link>
         </div>
 
-        <div v-if="period" class="overflow-hidden rounded-xl border">
+        <section
+            v-for="c in summary.components"
+            :key="c.key"
+            class="overflow-hidden rounded-xl border"
+        >
+            <header class="flex items-start justify-between gap-4 bg-muted/40 p-4">
+                <h2 class="font-semibold">{{ c.numeral }}. {{ c.title }}</h2>
+                <Badge variant="outline" class="shrink-0">{{ c.score }} / {{ c.max_points }}</Badge>
+            </header>
+
+            <table v-if="c.key === 'leadership'" class="w-full border-t text-sm">
+                <thead class="text-left text-xs text-muted-foreground">
+                    <tr>
+                        <th class="p-3">Month</th>
+                        <th class="p-3">Total (a)</th>
+                        <th class="p-3">Participated (b)</th>
+                        <th class="p-3 text-right">Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="m in summary.participation" :key="m.label" class="border-t">
+                        <td class="p-3">{{ m.label }}</td>
+                        <td class="p-3">{{ m.total_officials }}</td>
+                        <td class="p-3">{{ m.participants }}</td>
+                        <td class="p-3 text-right">
+                            {{ m.total_officials ? ((m.participants / m.total_officials) * 20).toFixed(2) : '0.00' }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
             <div
-                v-for="r in results"
-                :key="r.id"
-                class="flex items-start justify-between gap-4 border-b p-4 last:border-b-0"
+                v-for="i in c.indicators"
+                :key="i.id"
+                class="flex items-start justify-between gap-4 border-t p-4"
             >
                 <div class="space-y-1">
-                    <p class="font-medium">{{ r.indicator }}</p>
-                    <p v-if="r.description" class="text-sm text-muted-foreground">
-                        {{ r.description }}
+                    <p class="font-medium">{{ i.name }}</p>
+                    <p v-if="i.description" class="text-sm text-muted-foreground">
+                        {{ i.description }}
                     </p>
-                    <p v-if="r.remarks" class="text-sm text-destructive">
-                        {{ r.remarks }}
-                    </p>
+                    <p v-if="i.remarks" class="text-sm text-destructive">{{ i.remarks }}</p>
                 </div>
                 <div class="flex shrink-0 flex-col items-end gap-2">
-                    <Badge variant="outline">{{ r.status }}</Badge>
+                    <Badge variant="outline">{{ i.status }}</Badge>
                     <span class="text-sm font-semibold">
-                        {{ r.score ?? '—' }} / {{ r.max_points }}
+                        {{ i.score ?? '—' }} / {{ i.max_points }}
                     </span>
                     <span class="text-xs text-muted-foreground">
-                        {{ r.accepted_count }}/{{ r.evidence_count }} MOVs accepted
+                        {{ i.evidence.filter((e) => e.review_status === 'accepted').length }}/{{ i.evidence.length }} MOVs accepted
                     </span>
                 </div>
             </div>
-        </div>
+        </section>
+
+        <section class="flex items-end justify-between rounded-xl border bg-muted/30 p-4">
+            <h2 class="font-semibold">V. Overall Score/Performance</h2>
+            <span class="text-3xl font-bold">{{ summary.total }} / {{ summary.max }}</span>
+        </section>
     </div>
 </template>
