@@ -79,7 +79,7 @@ defineOptions({
                     </tr>
                 </tbody>
             </table>
-
+            
             <div
                 v-for="i in c.indicators"
                 :key="i.id"
