@@ -25,9 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
-        $middleware->alias(['module' => \App\Http\Middleware\EnsureModuleAccess::class]);
-
-        $middleware->alias(['user_type' => \App\Http\Middleware\EnsureUserType::class,]);
+        $middleware->alias([
+            'module' => \App\Http\Middleware\EnsureModuleAccess::class,
+            'user_type' => \App\Http\Middleware\EnsureUserType::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

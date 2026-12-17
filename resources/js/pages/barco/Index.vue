@@ -2,6 +2,8 @@
 import { Head } from '@inertiajs/vue3';
 import { Badge } from '@/components/ui/badge';
 import { index } from '@/routes/barco';
+import { Link } from '@inertiajs/vue3'
+import { index as submissions } from '@/routes/barco/submissions'
 
 defineProps<{
     period: { name: string } | null;
@@ -13,6 +15,8 @@ defineProps<{
         remarks: string | null;
         evidence_count: number;
         accepted_count: number;
+        score: string | null;
+        max_points: number;
     }[];
 }>();
 
@@ -23,6 +27,8 @@ defineOptions({
 
 <template>
     <Head title="BaRCO" />
+
+    <Link :href="submissions()" class="text-sm underline">Monthly submissions →</Link>
 
     <div class="space-y-6 p-4">
         <div>
@@ -51,6 +57,9 @@ defineOptions({
                 </div>
                 <div class="flex shrink-0 flex-col items-end gap-2">
                     <Badge variant="outline">{{ r.status }}</Badge>
+                    <span class="text-sm font-semibold">
+                        {{ r.score ?? '—' }} / {{ r.max_points }}
+                    </span>
                     <span class="text-xs text-muted-foreground">
                         {{ r.accepted_count }}/{{ r.evidence_count }} MOVs accepted
                     </span>

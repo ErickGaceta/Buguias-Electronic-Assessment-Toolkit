@@ -1,7 +1,9 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Barco\BarcoController;
+use App\Http\Controllers\Barco\MonthlySubmissionController;
+use App\Http\Controllers\Barco\ValidationController;
+use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
 
@@ -12,11 +14,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified', 'module:barco'])
     ->prefix('barco')->name('barco.')->group(function () {
         Route::get('/', [BarcoController::class, 'index'])->name('index');
-});
 
-Route::middleware(['auth', 'verified', 'user_type:barangay'])->prefix('barangay')->group(function () {
-    // barangay-level assessments (BaRCO, monthly submissions)
-});
+        Route::get('submissions', [MonthlySubmissionController::class, 'index'])
+            ->name('submissions.index');
+        Route::post('submissions/{year}/{month}/evidence', [MonthlySubmissionController::class, 'store'])
+            ->whereNumber(['year', 'month'])
+            ->name('submissions.store');
+        Route::post('submissions/{year}/{month}/submit', [MonthlySubmissionController::class, 'submit'])
+            ->whereNumber(['year', 'month'])
+            ->name('submissions.submit');
+        Route::delete('submissions/evidence/{evidence}', [MonthlySubmissionController::class, 'destroy'])
+            ->name('submissions.evidence.destroy');
+    });
 
 Route::middleware(['auth', 'verified', 'user_type:municipal'])
     ->prefix('barco/validation')->name('barco.validation.')->group(function () {
