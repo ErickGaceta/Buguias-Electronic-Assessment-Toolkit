@@ -79,7 +79,7 @@ defineOptions({
                     </tr>
                 </tbody>
             </table>
-            
+
             <div
                 v-for="i in c.indicators"
                 :key="i.id"
@@ -95,7 +95,7 @@ defineOptions({
                 <div class="flex shrink-0 flex-col items-end gap-2">
                     <Badge variant="outline">{{ i.status }}</Badge>
                     <span class="text-sm font-semibold">
-                        {{ i.score ?? '—' }} / {{ i.max_points }}
+                        {{ i.score ?? 0 }} / {{ i.max_points }}
                     </span>
                     <span class="text-xs text-muted-foreground">
                         {{ i.evidence.filter((e) => e.review_status === 'accepted').length }}/{{ i.evidence.length }} MOVs accepted

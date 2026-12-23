@@ -18,7 +18,6 @@ class BarcoController extends Controller
         abort_if(! $user->barangay_id, 403, 'Your account is not linked to a barangay.');
 
         $period = AssessmentPeriod::current();
-        
         $assessment = $service->forBarangay($user->barangay, $period);
 
         $results = $assessment->results()
